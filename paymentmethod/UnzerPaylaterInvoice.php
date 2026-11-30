@@ -8,6 +8,7 @@ use JTL\Checkout\Bestellung;
 use JTL\Checkout\Lieferadresse;
 use JTL\Checkout\ZahlungsInfo;
 use JTL\Helpers\Text;
+use JTL\Session\Frontend;
 use JTL\Smarty\JTLSmarty;
 use Plugin\s360_unzer_shop5\src\Payments\HeidelpayPaymentMethod;
 use Plugin\s360_unzer_shop5\src\Payments\Interfaces\CancelableInterface;
@@ -124,6 +125,13 @@ class UnzerPaylaterInvoice extends HeidelpayPaymentMethod implements
         $data['customer'] = $customer;
         $data['isB2B'] = $this->isB2BCustomer($shopCustomer);
         $data['companyTypes'] = [CompanyTypes::AUTHORITY, CompanyTypes::ASSOCIATION, CompanyTypes::COMPANY, CompanyTypes::SOLE, CompanyTypes::OTHER];
+        $data['amount'] = round(
+            Frontend::getCart()->gibGesamtsummeWaren(true)
+            * Frontend::getCurrency()->getConversionFactor(),
+            2
+        );
+        $data['currency'] = Frontend::getCurrency()->getCode();
+        $data['country'] = $customer->getBillingAddress()->getCountry() ?? 'DE';
 
         $view->assign('hpPayment', $data);
     }

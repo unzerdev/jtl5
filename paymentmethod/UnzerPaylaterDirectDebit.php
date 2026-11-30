@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\s360_unzer_shop5\paymentmethod;
 
 use JTL\Checkout\Bestellung;
+use JTL\Session\Frontend;
 use JTL\Smarty\JTLSmarty;
 use Plugin\s360_unzer_shop5\src\Payments\HeidelpayPaymentMethod;
 use Plugin\s360_unzer_shop5\src\Payments\Interfaces\CancelableInterface;
@@ -117,6 +118,13 @@ class UnzerPaylaterDirectDebit extends HeidelpayPaymentMethod implements
         $data = $view->getTemplateVars('hpPayment') ?: [];
         $data['customer'] = $customer;
         $data['isB2B'] = $this->isB2BCustomer($shopCustomer);
+        $data['amount'] = round(
+            Frontend::getCart()->gibGesamtsummeWaren(true)
+            * Frontend::getCurrency()->getConversionFactor(),
+            2
+        );
+        $data['currency'] = Frontend::getCurrency()->getCode();
+        $data['country'] = $customer->getBillingAddress()->getCountry() ?? 'DE';
 
         $view->assign('hpPayment', $data);
     }

@@ -82,7 +82,10 @@ class HeidelpaySEPADirectDebit extends HeidelpayPaymentMethod implements
     {
         /** @var Config $config */
         $config = Shop::Container()->get(Config::class);
-        if ($config->getPaymentSetting(Config::ALLOW_SAVE, $this->moduleID) === 'Y') {
+        if (
+            $config->getPaymentSetting(Config::ALLOW_SAVE, $this->moduleID) === 'Y'
+            && !$this->isSavedPaymentData($payment)
+        ) {
             $this->savePaymentData($payment);
         }
 

@@ -3,6 +3,7 @@
 <div data-unzer-ui-component='{
     "hasSavedInfo": {json_encode($hpPayment.allowSave && !empty($hpPayment.savedInfo))},
     "component": "sepa-direct-debit",
+    "storedTypeMandate": true,
     "submitButton": {json_encode($hpPayment.config.selectorSubmitButton|default:"#form_payment_extra .submit, #form_payment_extra .submit_once")},
     "merchantConfig": {if !empty($hpPayment.merchantConfig)}{$hpPayment.merchantConfig}{else}null{/if}
 }'>

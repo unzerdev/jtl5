@@ -74,6 +74,10 @@ var _defineProperty2 = _interopRequireDefault(require("@babel/runtime/helpers/de
 var _errors = _interopRequireDefault(require("../utils/errors"));
 
 var _default = /*#__PURE__*/function () {
+  /** @type {HTMLElement|null} mandate element shown while a stored SEPA type is selected */
+
+  /** @type {HTMLElement[]} detached elements of the "new payment" form while a stored type is selected */
+
   /**
    * @param {HTMLElement} el
    * @param {{component: string, hasSavedInfo: boolean, autoSubmit: boolean, ?customer: object, ?basket:object, ?submitButton: string, ?isB2B: boolean}} settings
@@ -88,6 +92,8 @@ var _default = /*#__PURE__*/function () {
     });
     (0, _defineProperty2["default"])(this, "unzerCheckout", null);
     (0, _defineProperty2["default"])(this, "unzerPayment", null);
+    (0, _defineProperty2["default"])(this, "sepaMandate", null);
+    (0, _defineProperty2["default"])(this, "detachedNewPaymentElements", []);
     this.el = el;
     this.settings = settings;
     this.customElement = "unzer-" + settings.component;
@@ -110,9 +116,10 @@ var _default = /*#__PURE__*/function () {
 
       // form
       (_this$submitButton = this.submitButton) === null || _this$submitButton === void 0 ? void 0 : _this$submitButton.addEventListener('click', function (e) {
-        e.preventDefault(); // Submit the form when we use a saved payment instead of the UI component
+        e.preventDefault(); // Submit the form when we use a saved payment instead of the UI component.
+        // Stored types which require a mandate (SEPA) are submitted via <unzer-checkout> instead (see onPaymentSubmit)
 
-        if (_this.settings.hasSavedInfo && document.querySelector("input[name='" + _this.inputNames.resourceId + "']:checked").value !== 'new') {
+        if (!_this.settings.storedTypeMandate && _this.isStoredTypeSelected()) {
           _this.el.closest('form').submit();
         }
       }); // Radio Group for saved payment data
@@ -122,7 +129,18 @@ var _default = /*#__PURE__*/function () {
 
         for (var i = 0; i < radioButtons.length; i++) {
           radioButtons[i].addEventListener('change', function (event) {
-            var targetElement = event.target;
+            var targetElement = event.target; // Stored type which requires a mandate: keep the UI component and swap
+            // the "new payment" form with the mandate component (only one mandate at a time)
+
+            if (_this.settings.storedTypeMandate) {
+              if (targetElement.value !== 'new') {
+                _this.showStoredTypeMandate();
+              } else {
+                _this.hideStoredTypeMandate();
+              }
+
+              return;
+            }
 
             var unzerElementWrapper = _this.el.querySelector('unzer-payment');
 
@@ -182,23 +200,97 @@ var _default = /*#__PURE__*/function () {
         (_this$submitButton2 = this.submitButton) === null || _this$submitButton2 === void 0 ? void 0 : _this$submitButton2.click();
       }
     }
+    /**
+     * Whether a stored (saved) payment type is selected instead of a new one.
+     * @returns {boolean}
+     */
+
+  }, {
+    key: "isStoredTypeSelected",
+    value: function isStoredTypeSelected() {
+      if (!this.settings.hasSavedInfo) {
+        return false;
+      }
+
+      var checked = this.el.querySelector("input[name='" + this.inputNames.resourceId + "']:checked");
+      return !!checked && checked.value !== 'new';
+    }
+    /**
+     * Replace the "new payment" form with the mandate component for stored types.
+     * The mandate is always one-off (recurring=false) for stored types.
+     */
+
+  }, {
+    key: "showStoredTypeMandate",
+    value: function showStoredTypeMandate() {
+      var unzerPayment = this.el.querySelector('unzer-payment');
+
+      if (!unzerPayment || this.sepaMandate) {
+        return;
+      }
+
+      this.detachedNewPaymentElements = Array.from(unzerPayment.children);
+      this.detachedNewPaymentElements.forEach(function (child) {
+        return child.remove();
+      });
+      this.sepaMandate = document.createElement('unzer-sepa-mandate');
+      this.sepaMandate.setAttribute('recurring', 'false');
+      unzerPayment.appendChild(this.sepaMandate);
+      this.errorHandler.hide();
+    }
+    /**
+     * Remove the mandate component and restore the "new payment" form.
+     */
+
+  }, {
+    key: "hideStoredTypeMandate",
+    value: function hideStoredTypeMandate() {
+      var unzerPayment = this.el.querySelector('unzer-payment');
+
+      if (!unzerPayment || !this.sepaMandate) {
+        return;
+      }
+
+      this.sepaMandate.remove();
+      this.sepaMandate = null;
+      this.detachedNewPaymentElements.forEach(function (child) {
+        return unzerPayment.appendChild(child);
+      });
+      this.detachedNewPaymentElements = [];
+      this.errorHandler.hide();
+    }
   }, {
     key: "onPaymentSubmit",
     value: function onPaymentSubmit(response) {
       try {
-        var _response$submitRespo;
+        var _response$submitRespo3;
 
-        if (this.settings.component === 'card' && ((_response$submitRespo = response.submitResponse) === null || _response$submitRespo === void 0 ? void 0 : _response$submitRespo.success) !== true) {
+        // Stored type with mandate: the mandate component creates no type,
+        // the selected stored type id is posted via the radio button and charged server side.
+        if (this.settings.storedTypeMandate && this.isStoredTypeSelected()) {
+          if (!response.submitResponse || !response.submitResponse.success) {
+            var _response$submitRespo, _response$submitRespo2;
+
+            // do not charge the stored type and do not retry
+            throw new Error((_response$submitRespo = (_response$submitRespo2 = response.submitResponse) === null || _response$submitRespo2 === void 0 ? void 0 : _response$submitRespo2.message) !== null && _response$submitRespo !== void 0 ? _response$submitRespo : 'Failed payment response: ' + JSON.stringify(response, null, 2));
+          }
+
+          this.appendCustomerAndThreatMetrix(response);
+          this.el.closest('form').submit();
+          return;
+        }
+
+        if (this.settings.component === 'card' && ((_response$submitRespo3 = response.submitResponse) === null || _response$submitRespo3 === void 0 ? void 0 : _response$submitRespo3.success) !== true) {
           if (!response.submitResponse || response.submitResponse.status !== 'SUCCESS') {
-            var _response$submitRespo2;
+            var _response$submitRespo4;
 
-            throw new Error((_response$submitRespo2 = response.submitResponse.message) !== null && _response$submitRespo2 !== void 0 ? _response$submitRespo2 : 'Failed payment response: ' + JSON.stringify(response, null, 2));
+            throw new Error((_response$submitRespo4 = response.submitResponse.message) !== null && _response$submitRespo4 !== void 0 ? _response$submitRespo4 : 'Failed payment response: ' + JSON.stringify(response, null, 2));
           }
         } else {
           if (!response.submitResponse || !response.submitResponse.success) {
-            var _response$submitRespo3;
+            var _response$submitRespo5;
 
-            throw new Error((_response$submitRespo3 = response.submitResponse.message) !== null && _response$submitRespo3 !== void 0 ? _response$submitRespo3 : 'Failed payment response: ' + JSON.stringify(response, null, 2));
+            throw new Error((_response$submitRespo5 = response.submitResponse.message) !== null && _response$submitRespo5 !== void 0 ? _response$submitRespo5 : 'Failed payment response: ' + JSON.stringify(response, null, 2));
           }
         }
 
@@ -210,25 +302,8 @@ var _default = /*#__PURE__*/function () {
         resourceIdInput.setAttribute('type', 'hidden');
         resourceIdInput.setAttribute('name', this.inputNames.resourceId);
         resourceIdInput.setAttribute('value', response.submitResponse.data.id);
-        this.el.appendChild(resourceIdInput); // append customer id
-
-        if (response.customerResponse && response.customerResponse.success) {
-          var customerIdInput = document.createElement('input');
-          customerIdInput.setAttribute('type', 'hidden');
-          customerIdInput.setAttribute('name', this.inputNames.customerId);
-          customerIdInput.setAttribute('value', response.customerResponse.data.id);
-          this.el.appendChild(customerIdInput);
-        } // append threatmetrix id
-
-
-        if (response.threatMetrixId) {
-          var threatmetrixIdInput = document.createElement('input');
-          threatmetrixIdInput.setAttribute('type', 'hidden');
-          threatmetrixIdInput.setAttribute('name', this.inputNames.threatMetrixId);
-          threatmetrixIdInput.setAttribute('value', response.threatMetrixId);
-          this.el.appendChild(threatmetrixIdInput);
-        } // COF payments
-
+        this.el.appendChild(resourceIdInput);
+        this.appendCustomerAndThreatMetrix(response); // COF payments
 
         if (response.saveInfoValue) {
           var saveInfoValueInput = document.createElement('input');
@@ -245,6 +320,27 @@ var _default = /*#__PURE__*/function () {
       }
     }
   }, {
+    key: "appendCustomerAndThreatMetrix",
+    value: function appendCustomerAndThreatMetrix(response) {
+      // append customer id
+      if (response.customerResponse && response.customerResponse.success) {
+        var customerIdInput = document.createElement('input');
+        customerIdInput.setAttribute('type', 'hidden');
+        customerIdInput.setAttribute('name', this.inputNames.customerId);
+        customerIdInput.setAttribute('value', response.customerResponse.data.id);
+        this.el.appendChild(customerIdInput);
+      } // append threatmetrix id
+
+
+      if (response.threatMetrixId) {
+        var threatmetrixIdInput = document.createElement('input');
+        threatmetrixIdInput.setAttribute('type', 'hidden');
+        threatmetrixIdInput.setAttribute('name', this.inputNames.threatMetrixId);
+        threatmetrixIdInput.setAttribute('value', response.threatMetrixId);
+        this.el.appendChild(threatmetrixIdInput);
+      }
+    }
+  }, {
     key: "logError",
     value: function logError(err) {
       this.errorHandler.show(err);
@@ -256,6 +352,11 @@ var _default = /*#__PURE__*/function () {
     key: "initUnzerCheckoutButton",
     value: function initUnzerCheckoutButton() {
       var _this2 = this;
+
+      // Only wrap the submit button once
+      if (document.querySelector('unzer-checkout')) {
+        return;
+      }
 
       var wrapper = document.createElement('unzer-checkout');
 

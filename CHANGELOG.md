@@ -3,6 +3,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] (November 2026)
+### Added
+- show mandate and consent text when paying with a stored SEPA type
+
+### Fixed
+- Paylater Invoice and Direct Debit don't pass basket data to the UI component
+
 ## [2.1.0] (November 2026)
 ### Added
 - dashboard with overview of configured payment methods

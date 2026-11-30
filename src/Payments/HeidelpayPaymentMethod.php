@@ -298,6 +298,10 @@ abstract class HeidelpayPaymentMethod extends Method implements NotificationInte
         // Save Info that payment data should be saved
         if (!empty($postPaymentData['saveInfo'])) {
             $this->sessionHelper->set(SessionHelper::KEY_SAVE_INFO, json_decode($postPaymentData['saveInfo'], true));
+        } elseif (isset($postPaymentData['resourceId'])) {
+            // New payment data posted without the save flag (e.g. a stored type was selected)
+            // -> do not save it again because of a stale flag from a previous attempt
+            $this->sessionHelper->clear(SessionHelper::KEY_SAVE_INFO);
         }
 
         // Check Form Inputs

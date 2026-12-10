@@ -23,6 +23,7 @@ use Plugin\s360_unzer_shop5\src\Payments\Interfaces\PaymentStatusInterface;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\HasPayStatus;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\HasState;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\PriceCurrencyConverter;
+use Plugin\s360_unzer_shop5\src\Services\ExpressCheckoutService;
 use Plugin\s360_unzer_shop5\src\Utils\Compatibility;
 use Plugin\s360_unzer_shop5\src\Utils\Config;
 use Plugin\s360_unzer_shop5\src\Utils\JtlLoggerTrait;
@@ -57,12 +58,19 @@ abstract class HeidelpayPaymentMethod extends Method implements NotificationInte
     public const ATTR_SHORT_ID = 'unzer_short_id';
     public const ATTR_PAYMENT_ID = 'unzer_payment_id';
     public const ATTR_PAYMENT_TYPE_ID = 'unzer_payment_type_id';
+    public const ATTR_EXPRESS_CHECKOUT = 'unzer_express_checkout';
 
     public PluginInterface $plugin;
     protected SessionHelper $sessionHelper;
     protected HeidelpayApiAdapter $adapter;
     protected PaymentHandler $handler;
     protected ?PaymentMethod $method;
+
+    /**
+     * Express checkout method (googlepay|applepay|paypal) of the current payment process, determined before the
+     * transaction is performed because failing transactions clear the express checkout session data.
+     */
+    protected ?string $expressMethod = null;
     public string $hash = '';
 
     /**
@@ -89,6 +97,15 @@ abstract class HeidelpayPaymentMethod extends Method implements NotificationInte
     public function getOrderAttributes(Bestellung $order, AbstractTransactionType $transaction): array
     {
         return [];
+    }
+
+    /**
+     * Get the express checkout method (googlepay|applepay|paypal) of the current payment process or null if it is
+     * not an express checkout.
+     */
+    public function getExpressMethod(): ?string
+    {
+        return $this->expressMethod ?? ExpressCheckoutService::getActiveExpressMethod($this->sessionHelper, $this);
     }
 
     /**
@@ -258,7 +275,7 @@ abstract class HeidelpayPaymentMethod extends Method implements NotificationInte
         $paymentData = $this->sessionHelper->getCheckoutSession();
 
         // Additional Step => Payment method exists and session contains customerId (at most)
-        if (empty($paymentData) && $this instanceof HandleStepAdditionalInterface) {
+        if (empty($paymentData['resourceId']) && $this instanceof HandleStepAdditionalInterface) {
             $this->debugLog('Handle Additional Payment Step', get_class($this));
             $this->handleStepAdditional(Shop::Smarty());
         }
@@ -461,6 +478,25 @@ abstract class HeidelpayPaymentMethod extends Method implements NotificationInte
         $paymentId = $this->sessionHelper->get(SessionHelper::KEY_PAYMENT_ID);
         $this->handler->finishPayment($hash);
 
+        // Without a payment id (e.g. session lost on return from 3DS or notify.php called twice) we cannot fetch
+        // the payment. finishPayment() already marked the payment as failed and removed the payment hash.
+        if (empty($paymentId)) {
+            $this->errorLog(
+                'Aborting notification handling: no payment id found in session '
+                . '(session lost or expired?). '
+                . 'Payment hash: ' . $hash . ' | Order number: ' . ($order->cBestellNr ?? '-'),
+                static::class
+            );
+            $this->sessionHelper->getAlertService()->addAlert(
+                Alert::TYPE_ERROR,
+                $this->trans(Config::LANG_PAYMENT_PROCESS_EXCEPTION),
+                'missingPaymentId',
+                ['saveInSession' => true]
+            );
+
+            return;
+        }
+
         try {
             $this->adapter->getConnectionForOrder($order);
             $payment = $this->adapter->fetchPayment($paymentId);
@@ -485,6 +521,8 @@ abstract class HeidelpayPaymentMethod extends Method implements NotificationInte
                 // Abort Checkout if there is an error with the transaction
                 if ($transaction->isError()) {
                     $this->deletePaymentHash($hash);
+                    $this->handler->saveExpressCheckoutAttribute($order, $this->getExpressMethod());
+                    ExpressCheckoutService::clearExpressSessionData($this->sessionHelper);
 
                     $this->sessionHelper->addErrorAlert(
                         'Aborting Checkout. Transaction was not successfull',
@@ -563,6 +601,7 @@ abstract class HeidelpayPaymentMethod extends Method implements NotificationInte
      */
     public function preparePaymentProcess(Bestellung $order): void
     {
+        $this->expressMethod = ExpressCheckoutService::getActiveExpressMethod($this->sessionHelper, $this);
         $this->adapter->getConnectionForOrder($order);
         $transaction = null;
         $redirectError = null;
@@ -661,6 +700,12 @@ abstract class HeidelpayPaymentMethod extends Method implements NotificationInte
      */
     private function saveFailedTransaction($transaction, Bestellung $order): void
     {
+        // Keep track of express checkout orders even if the payment failed (the order still exists if it was created before payment)
+        $this->handler->saveExpressCheckoutAttribute($order, $this->getExpressMethod());
+
+        // Express checkout data (payment type ids, paypal express payment) must not be reused after a failed payment
+        ExpressCheckoutService::clearExpressSessionData($this->sessionHelper);
+
         if (is_null($transaction) && !empty($order->cBestellNr)) {
             try {
                 $payment = $this->adapter->getConnectionForOrder($order)->fetchPaymentByOrderId($order->cBestellNr);

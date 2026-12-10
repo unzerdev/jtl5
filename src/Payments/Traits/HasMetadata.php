@@ -31,6 +31,16 @@ trait HasMetadata
             ->setShopVersion(\APPLICATION_VERSION)
             ->addMetadata('pluginType', 'unzerdev/jtl5')
             ->addMetadata('pluginVersion', (string) $plugin->getMeta()->getVersion())
-            ->addMetadata('PHP', phpversion());
+            ->addMetadata('PHP', phpversion())
+            ->addMetadata('isExpress', $this->isExpressCheckout() ? '1' : '0');
+    }
+
+    /**
+     * Whether the current payment process was started via an express checkout button.
+     * Classes not providing an express method (e.g. controllers) default to false and may override the flag.
+     */
+    private function isExpressCheckout(): bool
+    {
+        return method_exists($this, 'getExpressMethod') && $this->getExpressMethod() !== null;
     }
 }

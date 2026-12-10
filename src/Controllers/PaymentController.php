@@ -83,15 +83,15 @@ class PaymentController extends Controller
             }
 
             // Pay Button
-            if ($paymentMethod instanceof HasPayButton) {
+            if ($paymentMethod instanceof HasPayButton && $paymentMethod->shouldAddPayButton()) {
                 pq(
                     $this->config->get(Config::PQ_SELECTOR_INSTALMENT_INFO, '#complete-order-button')
                 )
                     ->replaceWith($this->view($paymentMethod->addPayButton($this->smarty)));
             }
 
-            // Review Order => plugin session contains checkoutSession
-            if ($checkoutSession && $paymentMethod instanceof HandleStepReviewOrderInterface) {
+            // Review Order => plugin session contains checkoutSession.resourceId
+            if (!empty($checkoutSession['resourceId']) && $paymentMethod instanceof HandleStepReviewOrderInterface) {
                 $this->debugLog('Handle Review Order Step', get_class($paymentMethod));
                 $template = $paymentMethod->handleStepReviewOrder($this->smarty);
 

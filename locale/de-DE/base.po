@@ -607,7 +607,6 @@ msgstr ""
 "<li>Informieren Sie Ihren Unzer-Vertreter, auf welcher Domain Sie den Apple Pay-Button verwenden. Dann beginnt der Onboarding-Prozess auf der Unzer-Seite. Wenn Sie eine Entwickler-Domain haben und von dort aus testen möchten, informieren Sie uns bitte, da wir auch diese Domain hinzufügen müssen</li>"
 "</ol>"
 
-
 msgid "hpApplePayMissingMerchantIdDomainAssociation"
 msgstr "Die Apple Pay-Verifizierungsdatei konnte nicht gefunden werden. Laden Sie die Verifizierungsdatei von Apple wie folgt auf Ihren Server hoch: <a href=\"%1$s/.well-known/apple-developer-merchantid-domain-association\" target=\"_blank\" >%1$s/.well-known/apple-developer-merchantid-domain-association</a>"
 
@@ -712,3 +711,75 @@ msgstr "Standard"
 
 msgid "hpDashboardLoading"
 msgstr "Wird geladen…"
+
+msgid "hpExpress"
+msgstr "Express"
+
+msgid "hpExpressCheckout"
+msgstr "Express Checkout"
+
+msgid "settingsGeneral"
+msgstr "Allgemeine Einstellungen"
+
+msgid "Use PayPal Express Checkout?"
+msgstr "PayPal Express Checkout verwenden?"
+
+msgid "Show the PayPal express button in the cart."
+msgstr "Zeigt den PayPal-Express-Button im Warenkorb an."
+
+msgid "Default shipping method for paypal express"
+msgstr "Standard-Versandart für PayPal Express"
+
+msgid "The shipping method to be used by default when checking out via paypal express."
+msgstr "Die Versandart, die standardmäßig beim Checkout über PayPal Express verwendet wird."
+
+msgid "Use ApplePay Express Checkout?"
+msgstr "Apple Pay Express Checkout verwenden?"
+
+msgid "Show the ApplePay express button in the cart."
+msgstr "Zeigt den Apple-Pay-Express-Button im Warenkorb an."
+
+msgid "Default shipping method for applepay express"
+msgstr "Standard-Versandart für Apple Pay Express"
+
+msgid "The shipping method to be used by default when checking out via applepay express."
+msgstr "Die Versandart, die standardmäßig beim Checkout über Apple Pay Express verwendet wird."
+
+msgid "Use GooglePay Express Checkout?"
+msgstr "Google Pay Express Checkout verwenden?"
+
+msgid "Show the GooglePay express button in the cart."
+msgstr "Zeigt den Google-Pay-Express-Button im Warenkorb an."
+
+msgid "Default shipping method for googlepay express"
+msgstr "Standard-Versandart für Google Pay Express"
+
+msgid "The shipping method to be used by default when checking out via googlepay express."
+msgstr "Die Versandart, die standardmäßig beim Checkout über Google Pay Express verwendet wird."
+
+msgid "choose"
+msgstr "Bitte wählen"
+
+msgid "PQ-Selector for Express Checkout Buttons (Mini-Basket)"
+msgstr "PQ-Selector für Express-Checkout-Buttons (Mini-Warenkorb)"
+
+msgid "The PHP Query Selector for the injection of the express checkout buttons into the cart (Mini-Basket)."
+msgstr "Der PHP-Query-Selektor für das Einhängen der Express-Checkout-Buttons in den Warenkorb (Mini-Warenkorb)."
+
+msgid "PQ-Method for the Express Checkout Buttons (Mini-Basket)"
+msgstr "PQ-Einfügemethode für Express-Checkout-Buttons (Mini-Warenkorb)"
+
+msgid "The PHP Query Method for the injection of the express checkout buttons into the cart. (Mini-Basket)"
+msgstr "Die PHP-Query-Einfügemethode für das Einhängen der Express-Checkout-Buttons in den Warenkorb (Mini-Warenkorb)."
+
+msgid "PQ-Selector for Express Checkout Buttons (Basket Page)"
+msgstr "PQ-Selector für Express-Checkout-Buttons (Warenkorbseite)"
+
+msgid "The PHP Query Selector for the injection of the express checkout buttons into the cart (Basket Page)."
+msgstr "Der PHP-Query-Selektor für das Einhängen der Express-Checkout-Buttons in den Warenkorb (Warenkorbseite)."
+
+msgid "PQ-Method for the Express Checkout Buttons (Basket Page)"
+msgstr "PQ-Einfügemethode für Express-Checkout-Buttons (Warenkorbseite)"
+
+msgid "The PHP Query Method for the injection of the express checkout buttons into the cart. (Basket Page)"
+msgstr "Die PHP-Query-Einfügemethode für das Einhängen der Express-Checkout-Buttons in den Warenkorb (Warenkorbseite)."

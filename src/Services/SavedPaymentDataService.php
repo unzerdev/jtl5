@@ -21,8 +21,8 @@ final class SavedPaymentDataService
     public function deleteUserPaymentData(string $paymentTypeId): bool
     {
         $affectedRows = $this->database->queryPrepared(
-            'DELETE FROM xplugin_s360_unzer_shop5_saved_payment_data as pd
-            WHERE pd.kKunde = :customer AND pd.payment_type_id = :id',
+            'DELETE FROM xplugin_s360_unzer_shop5_saved_payment_data
+            WHERE kKunde = :customer AND payment_type_id = :id',
             ['customer' => Frontend::getCustomer()->getID(), 'id' => $paymentTypeId],
             ReturnType::AFFECTED_ROWS
         );

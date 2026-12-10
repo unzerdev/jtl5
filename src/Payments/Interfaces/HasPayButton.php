@@ -15,4 +15,6 @@ interface HasPayButton
      * @return null|string
      */
     public function addPayButton(JTLSmarty $view): ?string;
+
+    public function shouldAddPayButton(): bool;
 }

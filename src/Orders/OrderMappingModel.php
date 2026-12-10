@@ -6,6 +6,7 @@ namespace Plugin\s360_unzer_shop5\src\Orders;
 
 use JTL\Checkout\Bestellung;
 use JTL\DB\ReturnType;
+use Plugin\s360_unzer_shop5\src\Payments\HeidelpayPaymentMethod;
 use Plugin\s360_unzer_shop5\src\Foundation\Entity;
 use Plugin\s360_unzer_shop5\src\Foundation\Model;
 use stdClass;
@@ -116,6 +117,16 @@ class OrderMappingModel extends Model
     }
 
     /**
+     * Get the value of an order attribute (tbestellattribut).
+     */
+    public function getOrderAttribute(int $orderId, string $name): ?string
+    {
+        $result = $this->database->select('tbestellattribut', ['kBestellung', 'cName'], [$orderId, $name]);
+
+        return $result !== null ? (string) $result->cValue : null;
+    }
+
+    /**
      * Load orders paginated.
      *
      * @param integer $limit
@@ -125,7 +136,11 @@ class OrderMappingModel extends Model
     public function loadOrders(int $limit, int $offset, ?string $search = null): array
     {
         // Load Mapped Orders
-        $params = ['limit' => $limit, 'offset' => $offset];
+        $params = [
+            'limit' => $limit,
+            'offset' => $offset,
+            'expressAttr' => HeidelpayPaymentMethod::ATTR_EXPRESS_CHECKOUT,
+        ];
 
         $searchQuery = '';
         if (!empty($search)) {
@@ -134,7 +149,12 @@ class OrderMappingModel extends Model
         }
 
         $query =
-            'SELECT * FROM ' . self::ORDER_TABLE .
+            'SELECT *, (
+                SELECT tbestellattribut.cValue FROM tbestellattribut
+                WHERE tbestellattribut.kBestellung = ' . self::ORDER_TABLE . '.jtl_order_id
+                    AND tbestellattribut.cName = :expressAttr
+                LIMIT 1
+            ) AS express_checkout FROM ' . self::ORDER_TABLE .
             ' LEFT JOIN tbestellung ON tbestellung.kBestellung = ' . self::ORDER_TABLE . '.jtl_order_id
             ' . $searchQuery . '
              ORDER BY jtl_order_id DESC LIMIT :limit OFFSET :offset';

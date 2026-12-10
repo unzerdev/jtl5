@@ -20,6 +20,7 @@ use Plugin\s360_unzer_shop5\src\Orders\OrderMappingEntity;
 use Plugin\s360_unzer_shop5\src\Orders\OrderMappingModel;
 use Plugin\s360_unzer_shop5\src\Orders\OrderViewStruct;
 use Plugin\s360_unzer_shop5\src\Payments\HeidelpayApiAdapter;
+use Plugin\s360_unzer_shop5\src\Payments\HeidelpayPaymentMethod;
 use Plugin\s360_unzer_shop5\src\Utils\Config;
 use RuntimeException;
 use UnzerSDK\Resources\TransactionTypes\Chargeback;
@@ -141,6 +142,9 @@ class AdminOrdersController extends AdminController implements AjaxResponse
         }
 
         $order = new Bestellung($orderMapping->getId(), true);
+        $orderMapping->setExpressCheckout(
+            $this->model->getOrderAttribute($orderMapping->getId(), HeidelpayPaymentMethod::ATTR_EXPRESS_CHECKOUT)
+        );
         $api = $this->adapter->getConnectionForOrder($order);
         $payment = $this->adapter->fetchPayment($orderMapping->getPaymentId());
         $cancellations = [];

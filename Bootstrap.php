@@ -25,11 +25,13 @@ use Plugin\s360_unzer_shop5\paymentmethod\UnzerApplePay;
 use Plugin\s360_unzer_shop5\Seeders\Shop4PluginMigrationSeeder;
 use Plugin\s360_unzer_shop5\src\ApplePay\CertificationService;
 use Plugin\s360_unzer_shop5\src\Controllers\Admin\AdminApplePayController;
+use Plugin\s360_unzer_shop5\src\Controllers\Admin\AdminExpressCheckoutController;
 use Plugin\s360_unzer_shop5\src\Controllers\Admin\AdminDashboardController;
 use Plugin\s360_unzer_shop5\src\Controllers\Admin\AdminKeyPairsController;
 use Plugin\s360_unzer_shop5\src\Controllers\Admin\AdminOrdersController;
 use Plugin\s360_unzer_shop5\src\Controllers\Admin\AdminSettingsController;
 use Plugin\s360_unzer_shop5\src\Controllers\ApplePayController;
+use Plugin\s360_unzer_shop5\src\Controllers\ExpressCheckoutController;
 use Plugin\s360_unzer_shop5\src\Controllers\FrontendOutputController;
 use Plugin\s360_unzer_shop5\src\Controllers\PaymentController;
 use Plugin\s360_unzer_shop5\src\Controllers\SyncController;
@@ -115,6 +117,9 @@ class Bootstrap extends Bootstrapper implements BootstrapperInterface
 
                 $controller = new FrontendOutputController($this->getPlugin(), Shop::Smarty());
                 $controller->handle();
+
+                $controller = new ExpressCheckoutController($this->getPlugin(), Shop::Smarty());
+                $controller->handle();
             } catch (Throwable $th) {
                 Logger::error(
                     'Error ' . $th->getCode() . ':' . $th->getMessage() . ', Exception in Hook '
@@ -162,6 +167,10 @@ class Bootstrap extends Bootstrapper implements BootstrapperInterface
                     $args['io']
                 );
                 $controller->handle();
+
+                // Express Buttons
+                $expressButtonController = new ExpressCheckoutController($this->getPlugin(), Shop::Smarty());
+                $expressButtonController->registerIoEndpoint($args['io']);
 
                 // Delete saved payment data for user
                 $args['io']->register('s360_unzer_shop5::deletePaymentMethod', function (string $id) {
@@ -333,6 +342,9 @@ class Bootstrap extends Bootstrapper implements BootstrapperInterface
                     return $controller->handle();
                 case JtlLinkHelper::ADMIN_TAB_SETTINGS:
                     $controller = new AdminSettingsController($this->getPlugin(), $smarty);
+                    return $controller->handle();
+                case JtlLinkHelper::ADMIN_TAB_EXPRESS_CHECKOUT:
+                    $controller = new AdminExpressCheckoutController($this->getPlugin(), $smarty);
                     return $controller->handle();
                 case JtlLinkHelper::ADMIN_TAB_KEYPAIRS:
                     $model = new KeyPairModel($this->getDB());

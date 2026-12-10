@@ -10,7 +10,6 @@ use JTL\Smarty\JTLSmarty;
 use Plugin\s360_unzer_shop5\src\Payments\HeidelpayPaymentMethod;
 use Plugin\s360_unzer_shop5\src\Payments\Interfaces\CancelableInterface;
 use Plugin\s360_unzer_shop5\src\Payments\Interfaces\HasPayButton;
-use Plugin\s360_unzer_shop5\src\Payments\Interfaces\NotificationInterface;
 use Plugin\s360_unzer_shop5\src\Payments\Interfaces\RedirectPaymentInterface;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\CancelPaymentTransaction;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\HasAuthorization;
@@ -18,12 +17,13 @@ use Plugin\s360_unzer_shop5\src\Payments\Traits\HasBasket;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\HasCustomer;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\HasMetadata;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\SupportsB2B;
+use Plugin\s360_unzer_shop5\src\Services\ExpressCheckoutService;
 use Plugin\s360_unzer_shop5\src\Utils\Config;
 use UnzerSDK\Resources\PaymentTypes\BasePaymentType;
 use UnzerSDK\Resources\TransactionTypes\AbstractTransactionType;
 use UnzerSDK\Resources\TransactionTypes\Charge;
 
-class UnzerApplePayV2 extends HeidelpayPaymentMethod implements HasPayButton, NotificationInterface, CancelableInterface, RedirectPaymentInterface
+class UnzerApplePayV2 extends HeidelpayPaymentMethod implements HasPayButton, CancelableInterface, RedirectPaymentInterface
 {
     use HasAuthorization;
     use HasCustomer;
@@ -32,13 +32,20 @@ class UnzerApplePayV2 extends HeidelpayPaymentMethod implements HasPayButton, No
     use CancelPaymentTransaction;
     use SupportsB2B;
 
+    public function shouldAddPayButton(): bool
+    {
+        return empty($this->sessionHelper->get(ExpressCheckoutService::SESSION_APPLEPAY_PAYMENT_TYPE_ID));
+    }
+
+
     public function addPayButton(JTLSmarty $view): ?string
     {
         $this->handler->prepareView();
 
         $data = $view->getTemplateVars('hpPayment') ?: [];
         $session = $this->sessionHelper->getFrontendSession();
-        $countryCode = end(explode('-', $data['locale']));
+        $localeParts = explode('-', $data['locale'] ?? '');
+        $countryCode = end($localeParts);
 
         $data['snippets'] = [
             'NOT_SUPPORTED' => $this->plugin->getLocalization()->getTranslation(Config::LANG_APPLE_PAY_NOT_SUPPORTED)

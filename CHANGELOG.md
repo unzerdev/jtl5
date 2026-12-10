@@ -3,6 +3,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] (Dezember 2026)
+### Added
+- **Express Checkout** for *PayPal*, *GooglePay*, *ApplePay*
+
+### Fixed
+- issues with older mysql/mariadb versions not allowing aliases for `DELETE` queries
+
 ## [2.1.1] (November 2026)
 ### Added
 - show mandate and consent text when paying with a stored SEPA type

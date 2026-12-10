@@ -101,6 +101,7 @@ trait HasBasket
                 (new BasketItem())
                     ->setTitle('ROUNDING ERROR CORRECTION')
                     ->setQuantity(1)
+                    ->setBasketItemReferenceId($this->generateBasketItemReferenceId(null, "rounding-error-correction"))
                     ->setAmountPerUnitGross($difference * -1)
             );
         } elseif ($difference > 0) {
@@ -110,6 +111,7 @@ trait HasBasket
                     ->setTitle('ROUNDING ERROR CORRECTION')
                     ->setQuantity(1)
                     ->setAmountPerUnitGross(0)
+                    ->setBasketItemReferenceId($this->generateBasketItemReferenceId(null, "rounding-error-correction"))
                     ->setAmountDiscountPerUnitGross($difference)
             );
         }
@@ -229,10 +231,10 @@ trait HasBasket
      */
     private function generateBasketItemReferenceId(?string $productNumber, string $title): string
     {
-        $productNumber = Text::convertUTF8($productNumber);
+        $productNumber = Text::convertUTF8($productNumber ?? '');
 
         if (empty($productNumber)) {
-            $productNumber = $title . '-' . time();
+            $productNumber = $title . '-' . uniqid(more_entropy: true);
         }
 
         // Unzer API does not like spaces or other special chars in the ref id

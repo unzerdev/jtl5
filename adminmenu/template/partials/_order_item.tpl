@@ -90,6 +90,9 @@
                     {__($hpOrder->getPaymentTypeName())}
                 {/if}
             {/if}
+            {if $hpOrder->getExpressCheckout()}
+                {' '}<span class="badge badge-pill badge-info hp-express-checkout" title="{__('hpExpressCheckout')}">{__('hpExpress')}</span>
+            {/if}
         </td>
         <td class="hp-order-table-column hp-amount tright">
             {\JTL\Catalog\Product\Preise::getLocalizedPriceString($hpOrder->getOrder()->fGesamtsumme, $hpOrder->getOrder()->Waehrung)}

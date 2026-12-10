@@ -44,6 +44,8 @@ class Config
     public const LANG_CANCEL_PAYMENT_REFERENCE = 's360_hp_cancel_payment_reference';
     public const LANG_INSTLAMENT_INFO = 's360_hp_instalment_info';
     public const LANG_COMPANY_TYPE_MISSING = 's360_hp_company_type_missing';
+    public const LANG_EXPRESS_CHECKOUT_ERROR = 's360_hp_express_checkout_error';
+    public const LANG_EXPRESS_BUTTONS_ERROR = 's360_hp_express_buttons_error';
 
 
     // Config Keys
@@ -142,6 +144,18 @@ class Config
      * @var string Key for `merchant_id.key` file content
      */
     public const APPLEPAY_MERCHANT_NON_ENCRYPTED_PRIVATE_KEY = 'applepay_merchant_nonencrypted_private_key';
+
+    // EXPRESS CHECKOUT
+    public const USE_EXPRESS_PAYPAL = 'use_express_paypal';
+    public const USE_EXPRESS_APPLEPAY = 'use_express_applepay';
+    public const USE_EXPRESS_GOOGLEPAY = 'use_express_googlepay';
+    public const DEFAULT_EXPRESS_SHIPPING_METHOD_PAYPAL = 'default_express_shipping_method_paypal';
+    public const DEFAULT_EXPRESS_SHIPPING_METHOD_APPLEPAY = 'default_express_shipping_method_applepay';
+    public const DEFAULT_EXPRESS_SHIPPING_METHOD_GOOGLEPAY = 'default_express_shipping_method_googlepay';
+    public const EXPRESS_BUTTONS_SELECTOR_MINI_BASKET = 'express_buttons_selector_mini_basket';
+    public const EXPRESS_BUTTONS_METHOD_MINI_BASKET = 'express_buttons_method_mini_basket';
+    public const EXPRESS_BUTTONS_SELECTOR_BASKET_PAGE = 'express_buttons_selector_basket_page';
+    public const EXPRESS_BUTTONS_METHOD_BASKET_PAGE = 'express_buttons_method_basket_page';
 
     /**
      * @var DbInterface

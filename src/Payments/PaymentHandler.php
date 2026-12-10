@@ -15,6 +15,7 @@ use Plugin\s360_unzer_shop5\src\Charges\ChargeHandler;
 use Plugin\s360_unzer_shop5\src\Orders\OrderMappingEntity;
 use Plugin\s360_unzer_shop5\src\Orders\OrderMappingModel;
 use Plugin\s360_unzer_shop5\src\Payments\Interfaces\RedirectPaymentInterface;
+use Plugin\s360_unzer_shop5\src\Services\ExpressCheckoutService;
 use Plugin\s360_unzer_shop5\src\Utils\Compatibility;
 use Plugin\s360_unzer_shop5\src\Utils\Config;
 use Plugin\s360_unzer_shop5\src\Utils\JtlLoggerTrait;
@@ -116,6 +117,11 @@ class PaymentHandler
             if ($this->paymentMethod->getState() !== HeidelpayPaymentMethod::STATE_DURING_CHECKOUT) {
                 $this->acceptPayment($order, $this->paymentMethod->hash, $transaction);
                 $this->session->getFrontendSession()->cleanUp();
+
+                // cleanUp() does not touch the plugin session -> remove payment data of this checkout, so that it
+                // is not reused for the next order (e.g. express payment type ids or the selected payment type)
+                ExpressCheckoutService::clearExpressSessionData($this->session);
+                $this->session->clearCheckoutSession();
                 return;
             }
 
@@ -253,6 +259,28 @@ class PaymentHandler
             $order,
             array_merge($defaultAttrs, $this->paymentMethod->getOrderAttributes($order, $transaction))
         );
+
+        // Mark orders placed via express checkout (value: googlepay|applepay|paypal)
+        $this->saveExpressCheckoutAttribute($order, $this->paymentMethod->getExpressMethod());
+    }
+
+    /**
+     * Save the express checkout order attribute (value: googlepay|applepay|paypal) if it does not exist yet.
+     */
+    public function saveExpressCheckoutAttribute(Bestellung $order, ?string $expressMethod): void
+    {
+        $orderId = (int) ($order->kBestellung ?? 0);
+
+        // Not an express checkout or the order has not been created (yet), e.g. failed payment with preorder = 1
+        if ($expressMethod === null || $orderId <= 0) {
+            return;
+        }
+
+        if ($this->model->getOrderAttribute($orderId, HeidelpayPaymentMethod::ATTR_EXPRESS_CHECKOUT) !== null) {
+            return;
+        }
+
+        $this->model->saveOrderAttributes($order, [HeidelpayPaymentMethod::ATTR_EXPRESS_CHECKOUT => $expressMethod]);
     }
 
     /**

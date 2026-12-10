@@ -864,3 +864,75 @@ msgstr "Default"
 
 msgid "hpDashboardLoading"
 msgstr "Loading…"
+
+msgid "hpExpress"
+msgstr "Express"
+
+msgid "hpExpressCheckout"
+msgstr "Express checkout"
+
+msgid "settingsGeneral"
+msgstr "General settings"
+
+msgid "Use PayPal Express Checkout?"
+msgstr "Use PayPal Express Checkout?"
+
+msgid "Show the PayPal express button in the cart."
+msgstr "Show the PayPal express button in the cart."
+
+msgid "Default shipping method for paypal express"
+msgstr "Default shipping method for PayPal Express"
+
+msgid "The shipping method to be used by default when checking out via paypal express."
+msgstr "The shipping method to be used by default when checking out via PayPal Express."
+
+msgid "Use ApplePay Express Checkout?"
+msgstr "Use Apple Pay Express Checkout?"
+
+msgid "Show the ApplePay express button in the cart."
+msgstr "Show the Apple Pay express button in the cart."
+
+msgid "Default shipping method for applepay express"
+msgstr "Default shipping method for Apple Pay Express"
+
+msgid "The shipping method to be used by default when checking out via applepay express."
+msgstr "The shipping method to be used by default when checking out via Apple Pay Express."
+
+msgid "Use GooglePay Express Checkout?"
+msgstr "Use Google Pay Express Checkout?"
+
+msgid "Show the GooglePay express button in the cart."
+msgstr "Show the Google Pay express button in the cart."
+
+msgid "Default shipping method for googlepay express"
+msgstr "Default shipping method for Google Pay Express"
+
+msgid "The shipping method to be used by default when checking out via googlepay express."
+msgstr "The shipping method to be used by default when checking out via Google Pay Express."
+
+msgid "choose"
+msgstr "Please choose"
+
+msgid "PQ-Selector for Express Checkout Buttons (Mini-Basket)"
+msgstr "PQ-Selector for Express Checkout Buttons (Mini-Basket)"
+
+msgid "The PHP Query Selector for the injection of the express checkout buttons into the cart (Mini-Basket)."
+msgstr "The PHP Query Selector for the injection of the express checkout buttons into the cart (Mini-Basket)."
+
+msgid "PQ-Method for the Express Checkout Buttons (Mini-Basket)"
+msgstr "PQ-Method for the Express Checkout Buttons (Mini-Basket)"
+
+msgid "The PHP Query Method for the injection of the express checkout buttons into the cart. (Mini-Basket)"
+msgstr "The PHP Query Method for the injection of the express checkout buttons into the cart (Mini-Basket)."
+
+msgid "PQ-Selector for Express Checkout Buttons (Basket Page)"
+msgstr "PQ-Selector for Express Checkout Buttons (Basket Page)"
+
+msgid "The PHP Query Selector for the injection of the express checkout buttons into the cart (Basket Page)."
+msgstr "The PHP Query Selector for the injection of the express checkout buttons into the cart (Basket Page)."
+
+msgid "PQ-Method for the Express Checkout Buttons (Basket Page)"
+msgstr "PQ-Method for the Express Checkout Buttons (Basket Page)"
+
+msgid "The PHP Query Method for the injection of the express checkout buttons into the cart. (Basket Page)"
+msgstr "The PHP Query Method for the injection of the express checkout buttons into the cart (Basket Page)."

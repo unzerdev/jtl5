@@ -17,6 +17,7 @@ use Plugin\s360_unzer_shop5\src\Payments\Traits\HasBasket;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\HasCustomer;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\HasMetadata;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\SupportsB2B;
+use Plugin\s360_unzer_shop5\src\Services\ExpressCheckoutService;
 use Plugin\s360_unzer_shop5\src\Utils\Config;
 use Plugin\s360_unzer_shop5\src\Utils\SessionHelper;
 use UnzerSDK\Resources\Payment;
@@ -110,6 +111,11 @@ class UnzerGooglePay extends HeidelpayPaymentMethod implements HasPayButton, Red
         return true;
     }
 
+    public function shouldAddPayButton(): bool
+    {
+        return empty($this->sessionHelper->get(ExpressCheckoutService::SESSION_GOOGLE_PAYMENT_TYPE_ID));
+    }
+
     /**
      * Add the google pay button
      *
@@ -125,21 +131,6 @@ class UnzerGooglePay extends HeidelpayPaymentMethod implements HasPayButton, Red
         $this->handler->prepareView();
 
         $data = $view->getTemplateVars('hpPayment') ?: [];
-
-        // $basket = $this->createHeidelpayBasket(
-        //     $this->sessionHelper->getFrontendSession()->getCart(),
-        //     $this->sessionHelper->getFrontendSession()->getCurrency(),
-        //     $this->sessionHelper->getFrontendSession()->getLanguage(),
-        // );
-
-        // $lineItems = array_map(static function (BasketItem $item) {
-        //     return [
-        //         'label' => $item->getTitle(),
-        //         'type' => 'LINE_ITEM',
-        //         'price' => (string) ($item->getQuantity() * $item->getAmountPerUnitGross())
-        //     ];
-        // }, $basket->getBasketItems());
-
 
         $data['googlepay'] = [
             'gatewayMerchantId' => $channelId,

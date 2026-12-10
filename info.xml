@@ -5,8 +5,8 @@
     <Author>Solution 360 GmbH</Author>
     <URL>http://www.solution360.de</URL>
     <XMLVersion>100</XMLVersion>
-    <MinShopVersion>5.0.0</MinShopVersion>
-    <Version>2.1.1</Version>
+    <MinShopVersion>5.2.3</MinShopVersion>
+    <Version>2.2.0</Version>
     <PluginID>s360_unzer_shop5</PluginID>
     <CreateDate>2020-10-27</CreateDate>
 
@@ -23,6 +23,9 @@
             </Customlink> -->
             <Customlink sort="17">
                 <Name><![CDATA[Key Pairs]]></Name>
+            </Customlink>
+            <Customlink sort="18">
+                <Name>Express Checkout</Name>
             </Customlink>
             <Customlink sort="20">
                 <Name><![CDATA[Einstellungen]]></Name>
@@ -497,6 +500,30 @@
                 </VariableLocalized>
                 <VariableLocalized iso="ENG">
                     <![CDATA[My saved payment details]]>
+                </VariableLocalized>
+            </Variable>
+            <Variable>
+                <Name>s360_hp_express_checkout_error</Name>
+                <Description>
+                    <![CDATA[Fehlermeldung, wenn der Express Checkout (PayPal, Google Pay, Apple Pay) nicht gestartet oder abgeschlossen werden konnte]]>
+                </Description>
+                <VariableLocalized iso="GER">
+                    <![CDATA[Der Express-Checkout konnte leider nicht durchgeführt werden. Bitte versuchen Sie es erneut oder schließen Sie Ihre Bestellung über den regulären Bestellvorgang ab.]]>
+                </VariableLocalized>
+                <VariableLocalized iso="ENG">
+                    <![CDATA[Unfortunately, the express checkout could not be completed. Please try again or complete your order using the regular checkout.]]>
+                </VariableLocalized>
+            </Variable>
+            <Variable>
+                <Name>s360_hp_express_buttons_error</Name>
+                <Description>
+                    <![CDATA[Allgemeine Fehlermeldung im Bereich der Express-Checkout-Buttons (Warenkorb / Mini-Warenkorb)]]>
+                </Description>
+                <VariableLocalized iso="GER">
+                    <![CDATA[Bei der Zahlung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder wählen Sie eine andere Zahlungsart.]]>
+                </VariableLocalized>
+                <VariableLocalized iso="ENG">
+                    <![CDATA[An error occurred during payment. Please try again or choose a different payment method.]]>
                 </VariableLocalized>
             </Variable>
         </Locales>

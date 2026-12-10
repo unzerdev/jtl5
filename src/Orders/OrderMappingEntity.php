@@ -56,6 +56,12 @@ class OrderMappingEntity extends Entity
     protected ?int $paymentMethodId = null;
 
     /**
+     * @var string|null Express checkout method (googlepay|applepay|paypal) if the order was placed via express checkout.
+     * Not persisted in the mapping table, loaded from the order attributes (tbestellattribut).
+     */
+    protected ?string $expressCheckout = null;
+
+    /**
      * @inheritDoc
      */
     public function toObject(): stdClass
@@ -90,6 +96,7 @@ class OrderMappingEntity extends Entity
         $entity->setPaymentTypeName($data->payment_type_name);
         $entity->setPaymentTypeId($data->payment_type_id);
         $entity->setPaymentMethodId($data->payment_method_id ? (int) $data->payment_method_id : null);
+        $entity->setExpressCheckout(!empty($data->express_checkout) ? (string) $data->express_checkout : null);
         return $entity;
     }
 
@@ -244,6 +251,20 @@ class OrderMappingEntity extends Entity
     public function setPaymentMethodId(?int $paymentMethodId): self
     {
         $this->paymentMethodId = $paymentMethodId;
+        return $this;
+    }
+
+    /**
+     * Get express checkout method (googlepay|applepay|paypal) or null if the order was not placed via express checkout.
+     */
+    public function getExpressCheckout(): ?string
+    {
+        return $this->expressCheckout;
+    }
+
+    public function setExpressCheckout(?string $expressCheckout): self
+    {
+        $this->expressCheckout = $expressCheckout;
         return $this;
     }
 

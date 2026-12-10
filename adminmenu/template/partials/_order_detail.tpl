@@ -195,6 +195,9 @@
                                         {else}
                                             {__($hpPayment->getPaymentType()->getResourceName())}
                                         {/if}
+                                        {if $hpOrderMapping->getExpressCheckout()}
+                                            {' '}<span class="badge badge-pill badge-info hp-express-checkout" title="{__('hpExpressCheckout')}">{__('hpExpress')}</span>
+                                        {/if}
                                     </dd>
 
                                     {if $hpOrder->Zahlungsinfo && !empty($hpOrder->Zahlungsinfo->cIBAN)}

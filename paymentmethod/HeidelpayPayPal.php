@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Plugin\s360_unzer_shop5\paymentmethod;
 
 use JTL\Checkout\Bestellung;
+use JTL\Session\Frontend;
 use JTL\Shop;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\HasSavedPaymentData;
 use Plugin\s360_unzer_shop5\src\Payments\Traits\SupportsB2B;
+use Plugin\s360_unzer_shop5\src\Services\ExpressCheckoutService;
 use UnzerSDK\Resources\PaymentTypes\BasePaymentType;
 use UnzerSDK\Resources\TransactionTypes\AbstractTransactionType;
 use UnzerSDK\Resources\TransactionTypes\Charge;
@@ -32,7 +34,7 @@ use Plugin\s360_unzer_shop5\src\Utils\Config;
  * The customer has to sign up for a PayPal account.
  * Afterwards there is no need to enter the payment details again during the payment process.
  *
- * The Plugin does not support Paypal Express!
+ * PayPal Express is handled via the express checkout (see ExpressCheckoutController / ExpressCheckoutService).
  *
  * @see https://docs.heidelpay.com/docs/paypal-payment
  */
@@ -57,6 +59,24 @@ class HeidelpayPayPal extends HeidelpayPaymentMethod implements RedirectPaymentI
      */
     protected function performTransaction(BasePaymentType $payment, Bestellung $order): AbstractTransactionType
     {
+        $expressPaymentId = $this->sessionHelper->get(ExpressCheckoutService::SESSION_PAYPAL_PAYMENT_ID);
+        if (!empty($expressPaymentId)) {
+            try {
+                return $this->payExpress($expressPaymentId, $order);
+            } catch (\Throwable $err) {
+                // Do NOT fall back to a regular PayPal payment: the express payment would stay open (and the amount
+                // reserved) while a second payment is created. Cancel it and abort the checkout instead.
+                $this->errorLog(
+                    'PayPal express payment ' . $expressPaymentId . ' could not be finalized: ' . $err->getMessage(),
+                    static::class
+                );
+                $this->cancelExpressPayment($expressPaymentId);
+                ExpressCheckoutService::clearExpressSessionData($this->sessionHelper);
+
+                throw $err;
+            }
+        }
+
         /** @var Config $config */
         $config = Shop::Container()->get(Config::class);
         if ($config->getPaymentSetting(Config::ALLOW_SAVE, $this->moduleID) === 'Y') {
@@ -80,7 +100,7 @@ class HeidelpayPayPal extends HeidelpayPaymentMethod implements RedirectPaymentI
         // Create Basket
         $session = $this->sessionHelper->getFrontendSession();
         $basket = $this->createHeidelpayBasket(
-            $session->getCart(),
+            Frontend::getCart(),
             $order->Waehrung,
             $session->getLanguage(),
             $order->cBestellNr ?? $payment->getId()
@@ -105,5 +125,65 @@ class HeidelpayPayPal extends HeidelpayPaymentMethod implements RedirectPaymentI
             $this->createMetadata(),
             $basket
         );
+    }
+
+    /**
+     * Try to cancel an express payment which could not be finalized, so the amount is not reserved any longer.
+     */
+    private function cancelExpressPayment(string $paymentId): void
+    {
+        try {
+            $this->adapter->getCurrentConnection()->cancelPayment($paymentId);
+        } catch (\Throwable $err) {
+            // Expected for payments which are still pending (Unzer does not allow cancelling them) -> notice only
+            $this->noticeLog(
+                'Could not cancel PayPal express payment ' . $paymentId . ': ' . $err->getMessage(),
+                static::class
+            );
+        }
+    }
+
+    private function payExpress(string $paymentId, Bestellung $order): AbstractTransactionType
+    {
+        $this->adapter->getConnectionForOrder($order);
+        $payment = $this->adapter->fetchPayment($paymentId);
+
+        // Update Basket
+        $basket = $this->createHeidelpayBasket(
+            Frontend::getCart(),
+            $order->Waehrung,
+            Frontend::getInstance()->getLanguage(),
+            $order->cBestellNr ?? $payment->getId()
+        );
+        $basket->setId($payment->getBasket()->getId());
+
+        $this->adapter->getCurrentConnection()->updateBasket($basket);
+
+        // Update the customer resource linked to the express payment (created by PayPal on approval) with the
+        // addresses of the order, e.g. for PayPal's Buyer Protection.
+        // Note: Do not use the customer resource of the shop session, as it is not linked to the express payment.
+        $shopCustomer = Frontend::getCustomer();
+        $customerId = $payment->getCustomer()?->getId();
+        if (!empty($customerId)) {
+            $customer = $this->adapter->getCurrentConnection()->fetchCustomer($customerId);
+            $customer->setShippingAddress($this->createHeidelpayAddress($order->Lieferadresse));
+            $customer->setBillingAddress($this->createHeidelpayAddress($order->oRechnungsadresse));
+            // The customer resource created by PayPal has no language -> use the shop customer's language
+            $this->setCustomerLanguage($customer);
+            $this->debugLog('Customer Resource: ' . $customer->jsonSerialize(), static::class);
+
+            $customer = $this->adapter->getCurrentConnection()->updateCustomer($customer);
+            $this->debugLog('Updated Customer Resource: ' . $customer->jsonSerialize(), static::class);
+        } else {
+            $this->debugLog('PayPal express payment ' . $payment->getId() . ' has no customer resource. Skip customer update.', static::class);
+        }
+
+        // Charge or Authorize
+        if (empty($payment->getCharges())) {
+            $authorization =  $this->createAuthorization($shopCustomer, $order, false);
+            return $this->adapter->getCurrentConnection()->updateAuthorization($payment->getId(), $authorization);
+        }
+
+        return $this->adapter->getCurrentConnection()->updateCharge($payment->getId(), $this->createCharge($order));
     }
 }
